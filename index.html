@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BugForge — Agile Bug Tracker | SDG 16</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- ===== LOGIN ===== -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="logo-icon">🐛</div>
+        <h1>Bug<span>Forge</span></h1>
+      </div>
+      <div class="sdg-badge">🕊️ SDG 16 — Peace, Justice &amp; Strong Institutions</div>
+      <h2>Welcome back</h2>
+      <p>Select your role and sign in to continue</p>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="login-name" placeholder="e.g. Harshitha G" value="Harshitha G" />
+      </div>
+      <div class="form-group">
+        <label>Select Role</label>
+        <div class="role-cards">
+          <div class="role-card active" data-role="Admin" onclick="selectRole(this)">
+            <span class="emoji">👑</span><span class="name">Admin</span>
+          </div>
+          <div class="role-card" data-role="Developer" onclick="selectRole(this)">
+            <span class="emoji">💻</span><span class="name">Developer</span>
+          </div>
+          <div class="role-card" data-role="Tester" onclick="selectRole(this)">
+            <span class="emoji">🔍</span><span class="name">Tester</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn-login" onclick="login()">Sign In →</button>
+    </div>
+  </div>
+
+  <!-- ===== APP ===== -->
+  <div id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h2>Bug<span>Forge</span></h2>
+        <div class="sub">// agile bug tracker</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <div class="nav-item active" id="nav-dashboard" onclick="showView('dashboard')">
+          <span class="icon">📊</span><span>Dashboard</span>
+        </div>
+        <div class="nav-item" id="nav-bugs" onclick="showView('bugs')">
+          <span class="icon">🐛</span><span>All Bugs</span>
+          <span class="badge" id="open-count">0</span>
+        </div>
+        <div class="nav-section">Agile</div>
+        <div class="nav-item" id="nav-kanban" onclick="showView('kanban')">
+          <span class="icon">📋</span><span>Sprint Board</span>
+        </div>
+        <div class="nav-section">Info</div>
+        <div class="nav-item" id="nav-sdg" onclick="showView('sdg')">
+          <span class="icon">🌍</span><span>SDG 16</span>
+        </div>
+      </nav>
+      <div class="sidebar-user">
+        <div class="user-card">
+          <div class="user-avatar" id="user-avatar">H</div>
+          <div class="user-info">
+            <div class="name" id="sidebar-user-name">User</div>
+            <div class="role" id="sidebar-user-role">Role</div>
+          </div>
+          <button class="btn-logout" onclick="logout()">Exit</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div id="view-dashboard">
+        <div class="topbar">
+          <div><h2>Dashboard</h2><p>Project overview &amp; recent activity</p></div>
+          <button class="btn btn-primary" onclick="openCreateModal()">+ New Bug</button>
+        </div>
+        <div class="content">
+          <div class="stats-grid">
+            <div class="stat-card blue"><div class="label">Total Bugs</div><div class="value" id="stat-total">0</div><div class="sub">All issues tracked</div></div>
+            <div class="stat-card red"><div class="label">Open</div><div class="value" id="stat-open">0</div><div class="sub">Needs attention</div></div>
+            <div class="stat-card orange"><div class="label">In Progress</div><div class="value" id="stat-inprogress">0</div><div class="sub">Being worked on</div></div>
+            <div class="stat-card green"><div class="label">Resolved</div><div class="value" id="stat-done">0</div><div class="sub">Fixed &amp; closed</div></div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="section-title">🔥 Recent Bugs</div>
+              <div id="recent-bugs-list"></div>
+            </div>
+            <div class="card">
+              <div class="section-title">📊 By Priority</div>
+              <div id="priority-chart"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALL BUGS -->
+      <div id="view-bugs" style="display:none">
+        <div class="topbar">
+          <div><h2>All Bugs</h2><p>Issue lifecycle management</p></div>
+          <button class="btn btn-primary" onclick="openCreateModal()">+ New Bug</button>
+        </div>
+        <div class="content">
+          <div class="toolbar">
+            <input class="search-box" id="search-box" placeholder="🔍  Search bugs..." oninput="renderBugsTable()" />
+            <select class="filter-select" id="filter-status" onchange="renderBugsTable()">
+              <option value="">All Status</option>
+              <option>Backlog</option><option>Todo</option><option>In Progress</option><option>Testing</option><option>Done</option>
+            </select>
+            <select class="filter-select" id="filter-priority" onchange="renderBugsTable()">
+              <option value="">All Priority</option>
+              <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
+            </select>
+            <select class="filter-select" id="filter-severity" onchange="renderBugsTable()">
+              <option value="">All Severity</option>
+              <option>Minor</option><option>Major</option><option>Critical</option><option>Blocker</option>
+            </select>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Title</th><th>Status</th><th>Priority</th><th>Severity</th><th>Assignee</th><th>Created</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bugs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANBAN -->
+      <div id="view-kanban" style="display:none; flex-direction:column; height:100%">
+        <div class="topbar">
+          <div><h2>Sprint Board</h2><p>Agile workflow — move bugs across columns</p></div>
+          <button class="btn btn-primary" onclick="openCreateModal()">+ New Bug</button>
+        </div>
+        <div class="content kanban-content">
+          <div class="kanban-board" id="kanban-board"></div>
+        </div>
+      </div>
+
+      <!-- SDG 16 -->
+      <div id="view-sdg" style="display:none">
+        <div class="topbar"><div><h2>SDG 16 Alignment</h2><p>Peace, Justice &amp; Strong Institutions</p></div></div>
+        <div class="content">
+          <div class="sdg-strip">
+            <div class="sdg-num">16</div>
+            <div class="sdg-text">
+              <h4>Sustainable Development Goal 16</h4>
+              <p>Promote peaceful and inclusive societies, provide access to justice for all, and build effective, accountable and inclusive institutions.</p>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="section-title">🔗 How BugForge Aligns with SDG 16</div>
+              <div class="sdg-points">
+                <p><strong>16.6 — Accountable Institutions:</strong><br/>BugForge enforces role-based access ensuring accountability in all issue lifecycle changes.</p>
+                <p><strong>16.7 — Inclusive Decision-Making:</strong><br/>Agile sprint boards give all team members visibility and participation in the bug resolution process.</p>
+                <p><strong>16.10 — Access to Information:</strong><br/>Complete audit trail via comments and status history ensures open access to project information.</p>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-title">📈 Agile Model — SDLC Phases</div>
+              <div class="sdg-points">
+                <p>🟣 <strong>Sprint Planning</strong> — Backlog grooming &amp; sprint goals</p>
+                <p>🔵 <strong>Development</strong> — Developers pick bugs from Todo</p>
+                <p>🟡 <strong>In Progress</strong> — Active bug fixing with comments</p>
+                <p>🟢 <strong>Testing/QA</strong> — Testers verify fixes</p>
+                <p>✅ <strong>Done</strong> — Closed bugs with resolution notes</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- CREATE / EDIT MODAL -->
+  <div class="overlay" id="bug-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Create New Bug</h3>
+        <button class="close-btn" onclick="closeModal('bug-modal')">✕</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label>Bug Title *</label>
+          <input type="text" id="bug-title-input" placeholder="Short description of the bug" />
+        </div>
+        <div class="form-group full">
+          <label>Description</label>
+          <textarea id="bug-desc-input" placeholder="Steps to reproduce, expected vs actual behavior..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="bug-priority-input">
+            <option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Severity</label>
+          <select id="bug-severity-input">
+            <option>Minor</option><option selected>Major</option><option>Critical</option><option>Blocker</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="bug-status-input">
+            <option>Backlog</option><option>Todo</option><option>In Progress</option><option>Testing</option><option>Done</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Assignee</label>
+          <select id="bug-assignee-input">
+            <option>Unassigned</option>
+            <option>Harshitha G (Admin)</option>
+            <option>Ravi S (Developer)</option>
+            <option>Priya M (Developer)</option>
+            <option>Karthik R (Tester)</option>
+            <option>Divya T (Tester)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('bug-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveBug()">Save Bug</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="overlay" id="detail-modal">
+    <div class="modal detail-modal">
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
